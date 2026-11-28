@@ -1157,6 +1157,21 @@ PEOPLE_FIELDS = _chain(
 			"options": "User",
 			"description": "Approves the Default Leave Approver's own leave (PEPL: Aviral Parasramka).",
 		},
+		# C4-H2 - the Attendo import
+		{
+			"fieldname": "custom_attendo_section",
+			"label": "Attendo Import",
+			"fieldtype": "Section Break",
+		},
+		{
+			"fieldname": "custom_attendo_status_codes",
+			"label": "Attendo Status Codes",
+			"fieldtype": "Small Text",
+			"default": "P=Present\nPR=Present\nA=Absent\nAB=Absent\nHD=Half Day\nHF=Half Day\nWFH=Work From Home\n"
+			"WO=Skip\nW=Skip\nH=Skip\nPH=Skip\nL=Skip\nEL=Skip\nPL=Skip\nCL=Skip\nSL=Skip\nLWP=Skip\n-=Skip",
+			"description": "One per line: CODE=Status, as written in Attendo's report. Status is Present, Absent, Half Day, "
+			"Work From Home or Skip (leave, holiday, weekly off: not marked - leave comes from Leave Applications).",
+		},
 	],
 	after="custom_cancellation_summary_to",  # after the whole Access tab
 )

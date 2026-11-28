@@ -2,6 +2,25 @@
 
 Entries for the Master System Document. Newest first.
 
+## 0.84.0 — Cycle 4 H2: Attendance – closed month, Attendo import, monthly summary (C4-H2)
+
+- **Closed month** (System Parameters → People: Attendance Lock Day 7). Submitting or cancelling an Attendance,
+  Attendance Request or Leave Application dated in a month closed after the 7th of the next month asks for a reason
+  (10+ characters), written to the PEPL Override Log (rule PPL-MONTH-CLOSED). Drafts are free. Attendance Frappe HR
+  makes or cancels from a Leave Application / Attendance Request is not asked again.
+- **Import from Attendo** (button on the Attendance list): upload Attendo's report (Excel / CSV), Preview, Import. Reads
+  a muster (one column per day), daily rows with a Status, or daily rows with In / Out times (hours → Present / Half
+  Day / Absent by PEPL's rules; Late after shift start + grace; night shifts past midnight). People matched by
+  Attendance Device ID, then Employee Number. Codes in System Parameters → People → Attendo Status Codes (new field;
+  Skip = leave / holiday / weekly off). Days already marked are left alone and listed when the report differs; one
+  punch only, unknown codes and unknown people are listed, not imported. Safe to run again. A closed month needs one
+  reason for the import; every record made is logged with it.
+- **SPR on an Absent day**: a shift production entry of the person's operator on a day marked Absent is listed in the
+  preview and counted in the summary.
+- **Report PEPL Monthly Attendance Summary**: per Employee present, half day, absent, Earned Leave, Leave Without Pay,
+  holidays incl. Sundays, late, hours, days worked (for Earned Leave), days not marked yet, SPR on absent days.
+- Tests: test_c4_h2_attendance.py (9). Check 84.
+
 ## 0.83.1 — Fix to C4-H3: a leave application without an approver takes the Employee's (Check 83)
 
 - Frappe HR fills a Leave Application's approver only in the form (browser). An application made any other way –

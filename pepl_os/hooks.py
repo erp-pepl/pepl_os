@@ -76,13 +76,21 @@ doctype_js = {
 	"Work Order": "public/js/work_order.js",
 	# C4-H1: "Make Operator" from an Employee (code = Employee Number)
 	"Employee": "public/js/employee.js",
+	# C4-H2: the reason dialog before Submit / Cancel in a closed month
+	"Attendance": "public/js/attendance_closed_month.js",
+	"Attendance Request": "public/js/attendance_closed_month.js",
+	"Leave Application": "public/js/attendance_closed_month.js",
 	# C3a-X6: reason dialog before submitting a plan that double-books a machine (Soft Block)
 	# C3a-P2: machine load panel (booked hours against available hours per machine)
 	"Production Plan": "public/js/production_plan.js",
 }
 
 # C2-03: Supplier list coloured by approval state.
-doctype_list_js = {"Supplier": "public/js/supplier_list.js"}
+doctype_list_js = {
+	"Supplier": "public/js/supplier_list.js",
+	# C4-H2: "Import from Attendo" on the Attendance list
+	"Attendance": "public/js/attendance_list.js",
+}
 
 # Values the desk needs in the browser (alert days for list colours and panels).
 boot_session = "pepl_os.boot.boot_session"
@@ -180,7 +188,21 @@ doc_events = {
 	"Leave Application": {
 		"before_validate": "pepl_os.pepl_people.leave.before_validate_application",
 		"validate": "pepl_os.pepl_people.leave.validate_application",
-		"before_submit": "pepl_os.pepl_people.leave.before_submit_application",
+		"before_submit": [
+			"pepl_os.pepl_people.leave.before_submit_application",
+			# C4-H2: a month closed after the 7th needs a reason (PPL-MONTH-CLOSED)
+			"pepl_os.pepl_people.attendance.before_submit_closed",
+		],
+		"before_cancel": "pepl_os.pepl_people.attendance.before_cancel_closed",
+	},
+	# C4-H2: submitting / cancelling in a month closed after the 7th needs a reason (PPL-MONTH-CLOSED)
+	"Attendance": {
+		"before_submit": "pepl_os.pepl_people.attendance.before_submit_closed",
+		"before_cancel": "pepl_os.pepl_people.attendance.before_cancel_closed",
+	},
+	"Attendance Request": {
+		"before_submit": "pepl_os.pepl_people.attendance.before_submit_closed",
+		"before_cancel": "pepl_os.pepl_people.attendance.before_cancel_closed",
 	},
 	"PEPL System Parameters": {
 		# C2-02: no negative days, percentages 0-100, class A + B below 100.
