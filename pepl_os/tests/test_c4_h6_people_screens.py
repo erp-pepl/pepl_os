@@ -42,6 +42,19 @@ class TestPeopleScreens(LeaveCase):
 
 		self.assertEqual(len(report.execute()[1]), len(rows))
 
+	def test_module_sidebar(self):
+		# Frappe 16.61 imports a module's sidebar from <module>/sidebar/ (doctype Sidebar); the old app-level
+		# workspace_sidebar/ files are no longer read (Check 86 on the bench, 29 Nov 2026)
+		if not frappe.db.exists("DocType", "Sidebar"):
+			self.skipTest("Frappe without the Sidebar doctype")
+		self.assertTrue(frappe.db.exists("Sidebar", WORKSPACE))
+		links = frappe.get_all(
+			"Sidebar Item", filters={"parent": WORKSPACE, "type": "Link"}, fields=["link_type", "link_to"]
+		)
+		self.assertEqual(len(links), 17)
+		for link in links:
+			self.assertTrue(frappe.db.exists(link.link_type, link.link_to), link.link_to)
+
 	def test_workspace_links_exist(self):
 		ws = frappe.get_doc("Workspace", WORKSPACE)
 		for link in ws.links:

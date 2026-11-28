@@ -2,6 +2,17 @@
 
 Entries for the Master System Document. Newest first.
 
+## 0.86.1 — Fix to C4-H6: the PEPL People sidebar in Frappe 16.61's format (Check 86)
+
+- Check 86 on the bench (29 Nov 2026): "sidebar PEPL People" failed. Frappe 16.61 no longer imports an app's flat
+  `workspace_sidebar/*.json` files; a sidebar now belongs to a module and is shipped as a **Sidebar** under
+  `<module>/sidebar/<name>/`. The PEPL People sidebar moves to `pepl_people/sidebar/pepl_people/` (17 links);
+  the old file is removed.
+- Note: the four older PEPL sidebars (Buyers Desk, MD Stores Overview, Production and Quality Command Centres) are
+  still in the old folder, so on 16.61 Frappe shows a sidebar computed from each module instead of the curated one.
+  To convert them in their own step (`bench --site pepl.local convert-sidebar-fixtures --app pepl_os`).
+- Regression test (test_c4_h6_people_screens.py, now 6). Check 86 rev 2.
+
 ## 0.86.0 — Cycle 4 H6 part 1: PEPL People screens and the Cycle 4 health check (C4-H6)
 
 - **Workspace PEPL People** (+ sidebar): shortcuts Leave to approve, Active employees, Attendance requests to decide,

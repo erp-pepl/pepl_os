@@ -1,9 +1,9 @@
-# PEPL OS v0.86.0 - Check 86: Cycle 4 H6 (part 1) - PEPL People workspace, Employee panel, People Settings, payroll
+# PEPL OS v0.86.1 - Check 86 rev 2: Cycle 4 H6 (part 1) - PEPL People workspace, Employee panel, People Settings, payroll
 # screens hidden, Cycle 4 health check (runs on 0.86.0 or later).
 # System Console, Type = Python, as Administrator. Leave "Commit" UNTICKED: the Check makes one test Employee, reads
 # the screens and rolls everything back. The health-check findings it prints are information for the UAT set-up (real
 # data still to come from PEPL), not failures.
-VERSION = "0.86.0"
+VERSION = "0.86.1"
 PN = "pepl_os.pepl_people.panel"
 RUN = frappe.utils.now().replace("-", "").replace(":", "").replace(" ", "")[:14]
 passed = []
@@ -29,7 +29,12 @@ print("INFO  run " + RUN + " (test records end with it; all rolled back)")
 # ---------------- 1. screens ----------------
 check(version_parts(installed) >= version_parts(VERSION), "1. pepl_os " + str(installed) + " (needs " + VERSION + ")")
 check(frappe.db.exists("Workspace", "PEPL People"), "1. workspace PEPL People")
-check(frappe.db.exists("Workspace Sidebar", "PEPL People"), "1. sidebar PEPL People")
+# rev 2: Frappe 16.61 reads a module's sidebar from <module>/sidebar/ (doctype Sidebar), no longer the app-level
+# workspace_sidebar/ folder (rev 1 FAIL on the bench, 29 Nov 2026)
+check(frappe.db.exists("Sidebar", "PEPL People"), "1. sidebar PEPL People (module PEPL People)")
+sb_links = frappe.get_all("Sidebar Item", filters={"parent": "PEPL People", "type": "Link"}, fields=["link_type", "link_to"])
+sb_missing = [w.link_to for w in sb_links if not frappe.db.exists(w.link_type, w.link_to)]
+check(len(sb_links) == 17 and not sb_missing, "1. its 17 sidebar links all open (" + str(len(sb_links)) + "; missing " + str(sb_missing) + ")")
 ws_links = frappe.get_all("Workspace Link", filters={"parent": "PEPL People", "type": "Link"}, fields=["link_type", "link_to"])
 missing = [w.link_to for w in ws_links if not frappe.db.exists(w.link_type, w.link_to)]
 check(len(ws_links) == 16 and not missing, "1. its 16 links all open (" + str(len(ws_links)) + "; missing " + str(missing) + ")")
