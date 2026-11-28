@@ -2,6 +2,13 @@
 
 Entries for the Master System Document. Newest first.
 
+## 0.84.1 — Fix to C4-H2 tests: Earned Leave tests give the closed-month reason (CI #100)
+
+- CI #100: two Earned Leave tests (test_c4_h3_leave.py) mark attendance in September / October 2026; since 0.84.0
+  those months are closed, so the submit was refused ("[PPL-MONTH-CLOSED] ... A reason is required"). The tests now
+  log the reason first, as HR would; leave approvals in the tests do the same, so they keep passing once 2027 closes.
+- No app change. Check 84 unchanged (24/0 on the bench, 28 Nov 2026).
+
 ## 0.84.0 — Cycle 4 H2: Attendance – closed month, Attendo import, monthly summary (C4-H2)
 
 - **Closed month** (System Parameters → People: Attendance Lock Day 7). Submitting or cancelling an Attendance,

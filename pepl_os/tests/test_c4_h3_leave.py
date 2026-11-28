@@ -3,7 +3,8 @@
 import frappe
 from frappe.utils import add_days, getdate
 
-from pepl_os.pepl_people import hr_setup, leave
+from pepl_os.common.overrides import log_override
+from pepl_os.pepl_people import attendance, hr_setup, leave
 from pepl_os.tests.bootstrap import TEST_COMPANY
 from pepl_os.tests.test_c4_h1_people import make_employee
 from pepl_os.tests.utils import PEPLTestCase, make_user, set_param
@@ -21,9 +22,15 @@ def weekdays(start, count):
 	return days
 
 
+def give_closed_month_reason(doc):
+	"""A record dated in a closed month needs a reason since 0.84.0 (H2, CI #100): log it as HR would."""
+	if attendance.gate(doc):
+		log_override(attendance.RULE, doc.doctype, doc.name, "test", "Test record in a closed month")
+
+
 def mark(emp, days, status="Present"):
 	for day in days:
-		frappe.get_doc(
+		doc = frappe.get_doc(
 			{
 				"doctype": "Attendance",
 				"employee": emp.name,
@@ -31,7 +38,9 @@ def mark(emp, days, status="Present"):
 				"status": status,
 				"company": TEST_COMPANY,
 			}
-		).insert(ignore_permissions=True).submit()
+		).insert(ignore_permissions=True)
+		give_closed_month_reason(doc)
+		doc.submit()
 
 
 def allocate(emp, year, days):
@@ -67,6 +76,7 @@ def application(emp, from_date, to_date, approver, leave_type=hr_setup.EARNED_LE
 def approve(doc):
 	doc.status = "Approved"
 	doc.flags.ignore_permissions = True
+	give_closed_month_reason(doc)
 	doc.submit()
 	return doc
 
