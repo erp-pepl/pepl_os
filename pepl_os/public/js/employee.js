@@ -1,8 +1,12 @@
 // C4-H1 - Employee: "Make Operator" (the operator code is the Employee Number) and the operator's link.
 // C4-H5 - "Show Aadhaar".
+// C4-H6 - the PEPL People panel: login, leave approver, Earned Leave balance, last closed month, statutory, skills.
 frappe.ui.form.on("Employee", {
 	refresh(frm) {
 		if (frm.is_new()) return;
+		frappe.call({ method: "pepl_os.pepl_people.panel.employee_panel", args: { employee: frm.doc.name } }).then((r) => {
+			if (r.message && r.message.length) pepl.panel(frm, { title: __("PEPL People"), rows: r.message });
+		});
 		// C4-H5: the full Aadhaar number on request (HR Manager / System Manager; each showing is recorded)
 		if (frm.doc.custom_aadhaar_masked && (frappe.user.has_role("HR Manager") || frappe.user.has_role("System Manager"))) {
 			frm.add_custom_button(

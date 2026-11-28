@@ -540,10 +540,10 @@ def holiday_dates(employee, start, end):
 	}
 
 
-def summary_rows(month, company=None, department=None):
+def summary_rows(month, company=None, department=None, employee=None):
 	start = get_first_day(month)
 	end = get_last_day(month)
-	filters = {"status": "Active"}
+	filters = {"name": employee} if employee else {"status": "Active"}
 	if company:
 		filters["company"] = company
 	if department:

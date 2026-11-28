@@ -2,6 +2,25 @@
 
 Entries for the Master System Document. Newest first.
 
+## 0.86.0 — Cycle 4 H6 part 1: PEPL People screens and the Cycle 4 health check (C4-H6)
+
+- **Workspace PEPL People** (+ sidebar): shortcuts Leave to approve, Active employees, Attendance requests to decide,
+  Monthly attendance; cards People, Attendance, Leave, Skills and Settings. For System Manager, HR Manager, HR User,
+  PEPL CEO.
+- **Employee panel** (top of the Employee form): login, leave approver, Earned Leave balance today, the last closed
+  month's attendance (days not marked, shift entries on Absent days), statutory details missing (HR Manager / System
+  Manager only), operator skills expired / expiring.
+- **Report PEPL People Settings**: every setting on System Parameters → People with value, default, status (at its
+  default / changed / still to confirm with PEPL) and what it does.
+- **Payroll screens hidden** (payroll out of scope): Frappe HR's Payroll and Tax & Benefits workspaces and desktop
+  icons, on every migrate; set directly, never saved (CR3 rule for standard workspaces).
+- **Cycle 4 health check** (PEPL System Health → Download Cycle 4 health check): settings, People Register gaps,
+  statutory gaps, last closed month not marked / SPR on Absent, draft Attendance > 3 days, leave waiting > 7 days,
+  Employees without a leave approver, People jobs, usage.
+- Monthly Attendance Summary rows can be read for one Employee (panel).
+- Check 85 rev 2 in the repo (its run's own save of System Parameters takes the database's "modified" – bench, 29 Nov).
+- Tests: test_c4_h6_people_screens.py (5). Check 86.
+
 ## 0.85.0 — Cycle 4 H4: skill expiry and machine-group cover alerts (C4-H4)
 
 - **PPL-SKILL-EXPIRY**: one ToDo per Active operator with a skill expired or expiring within Skill Expiry Warning Days

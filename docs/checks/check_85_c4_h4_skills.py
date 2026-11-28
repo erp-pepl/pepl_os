@@ -1,4 +1,4 @@
-# PEPL OS v0.85.0 - Check 85: Cycle 4 H4 - skill expiry and machine-group cover alerts (runs on 0.85.0 or later).
+# PEPL OS v0.85.0 - Check 85 rev 2: Cycle 4 H4 - skill expiry and machine-group cover alerts (runs on 0.85.0 or later).
 # System Console, Type = Python, as Administrator. Leave "Commit" UNTICKED: the Check switches the ToDos on for the
 # run, makes a test machine group and test operators, runs the alerts and rolls everything back at the end.
 VERSION = "0.85.0"
@@ -50,6 +50,9 @@ print("INFO  Daily Operational ToDos: " + str(frappe.db.get_value(PARAMS, PARAMS
 print("INFO  Skill Alerts To: " + str(frappe.db.get_value(PARAMS, PARAMS, "custom_skill_alerts_to") or "empty -> Production Notification Owner"))
 
 params = frappe.get_doc(PARAMS)
+# rev 2 (bench, 29 Nov 2026): the copy read here can carry an older "modified" than the database (TimestampMismatchError
+# on save) - take the database's, so the run's own save goes through
+params.modified = frappe.db.get_value(PARAMS, PARAMS, "modified")
 params.enable_operational_todos = 1
 if not params.get("notification_fallback_owner"):
     params.notification_fallback_owner = "Administrator"
