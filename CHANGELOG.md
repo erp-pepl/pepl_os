@@ -2,6 +2,19 @@
 
 Entries for the Master System Document. Newest first.
 
+## 0.87.0 — Cycle 4 H6 part 2: Check ALL 4, UAT set-up and guide, handover, manuals annex (C4-H6)
+
+- **Check ALL 4** (`docs/checks/check_all_c4.py`, built by `build_check_all.py ... c4`): Checks 80 – 86 in the
+  background, result in a Note (as Check ALL 3a / 3b).
+- **UAT set-up** `docs/checks/setup_c4_uat.py` (demo only, Commit ticked): the HR head's login (if missing), an HR
+  assistant login, UAT Ravi Kumar (operator, skill expiring) and UAT Sunita Devi (opening Earned Leave 4, statutory
+  details), and an Attendo muster CSV for the latest closed month.
+- **HR UAT guide** for Abhijay `docs/cycle4_hr_uat.md` (sections A – G, sign-off); **handover**
+  `docs/cycle4_handover.md` with the Frappe HR move-over map; **manuals annex** `docs/cycle4_manuals_annex.md`.
+- Buttons for HR: **Update Earned Leave Now** (Leave Allocation list, HR Manager / System Manager) and **Run Skill
+  Alerts Now** (Operator list, HR Manager / Manufacturing Manager / System Manager).
+- Test: test_c4_h6_people_screens.py now 7.
+
 ## 0.86.1 — Fix to C4-H6: the PEPL People sidebar in Frappe 16.61's format (Check 86)
 
 - Check 86 on the bench (29 Nov 2026): "sidebar PEPL People" failed. Frappe 16.61 no longer imports an app's flat

@@ -90,6 +90,8 @@ doctype_list_js = {
 	"Supplier": "public/js/supplier_list.js",
 	# C4-H2: "Import from Attendo" on the Attendance list
 	"Attendance": "public/js/attendance_list.js",
+	# C4-H6: "Update Earned Leave Now" on the Leave Allocation list
+	"Leave Allocation": "public/js/leave_allocation_list.js",
 }
 
 # Values the desk needs in the browser (alert days for list colours and panels).

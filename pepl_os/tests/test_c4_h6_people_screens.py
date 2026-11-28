@@ -78,3 +78,15 @@ class TestPeopleScreens(LeaveCase):
 		self.assertIn("5 Leave", health_check.findings(check))
 		health_check.download_health_check()
 		self.assertEqual(frappe.response["type"], "binary")
+
+	def test_run_now_buttons(self):
+		# 0.87.0 (H6 part 2): "Update Earned Leave Now" and "Run Skill Alerts Now" for the UAT
+		import os
+
+		hooks = frappe.get_hooks("doctype_list_js") or {}
+		self.assertIn("public/js/leave_allocation_list.js", hooks.get("Leave Allocation") or [])
+		for path in (
+			"public/js/leave_allocation_list.js",
+			"pepl_production/doctype/pepl_operator/pepl_operator_list.js",
+		):
+			self.assertTrue(os.path.exists(frappe.get_app_path("pepl_os", path)), path)

@@ -17,6 +17,7 @@ import sys
 # Usage (WSL, from the app folder):
 #   python3 docs/checks/build_check_all.py . docs/checks/check_all_c3a.py          (Cycle 3a, Checks 23-49)
 #   python3 docs/checks/build_check_all.py . docs/checks/check_all_c3b.py c3b      (Cycle 3b, Checks 60, 63-78)
+#   python3 docs/checks/build_check_all.py . docs/checks/check_all_c4.py c4        (Cycle 4, Checks 80-86)
 
 repo = pathlib.Path(sys.argv[1])
 out = pathlib.Path(sys.argv[2])
@@ -41,6 +42,16 @@ CYCLES = {
 		"and writes the",
 		"default": "# Choose which checks to run (both included). Default: 60 to 78 (61 and 62 are CR1 / CR2, not run).\n"
 		"FIRST = 60\nLAST = 78\n",
+	},
+	"c4": {
+		"low": 80,
+		"high": 86,
+		"count": 7,
+		"name": "Cycle 4",
+		"head": "# PEPL OS v0.87.0 - Check ALL rev 1 (Cycle 4): runs Checks 80 to 86 (unchanged) in the background and "
+		"writes the",
+		"default": "# Choose which checks to run (both included). Default: 80 to 86 (79 is CR3, run on its own).\n"
+		"FIRST = 80\nLAST = 86\n",
 	},
 }
 C = CYCLES[CYCLE]
