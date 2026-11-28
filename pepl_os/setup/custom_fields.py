@@ -1157,6 +1157,21 @@ PEOPLE_FIELDS = _chain(
 			"options": "User",
 			"description": "Approves the Default Leave Approver's own leave (PEPL: Aviral Parasramka).",
 		},
+		# C4-H4 - skill alerts
+		{
+			"fieldname": "custom_skill_alerts_section",
+			"label": "Skill Alerts",
+			"fieldtype": "Section Break",
+		},
+		{
+			"fieldname": "custom_skill_alerts_to",
+			"label": "Skill Alerts To",
+			"fieldtype": "Link",
+			"options": "User",
+			"description": "Gets the ToDos for operator skills expired / expiring (PPL-SKILL-EXPIRY) and machine groups "
+			"short of qualified operators (PPL-SKILL-COVER). Empty = Production Notification Owner. Days and cover: "
+			"Production tab (Skill Expiry Warning Days, Minimum Qualified Operators per Machine Group).",
+		},
 		# C4-H2 - the Attendo import
 		{
 			"fieldname": "custom_attendo_section",

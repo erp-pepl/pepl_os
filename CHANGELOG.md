@@ -2,6 +2,19 @@
 
 Entries for the Master System Document. Newest first.
 
+## 0.85.0 — Cycle 4 H4: skill expiry and machine-group cover alerts (C4-H4)
+
+- **PPL-SKILL-EXPIRY**: one ToDo per Active operator with a skill expired or expiring within Skill Expiry Warning Days
+  (Production tab, 30). High when a skill has expired, Medium when only expiring; due date = the first Valid Until.
+  Saving the operator with the renewed Valid Until closes it at once; an operator who is not Active gets none.
+- **PPL-SKILL-COVER**: one ToDo per machine group (Workstation Type) with fewer Active operators at the Minimum Skill
+  Level (not expired) than Minimum Qualified Operators per Machine Group (2) – the Skill Matrix's cover row. High when
+  nobody is qualified. Closes when enough operators are qualified.
+- ToDos go to the new **System Parameters → People → Skill Alerts To**; empty = Production Notification Owner. Daily
+  job "Skill expiry and cover alerts" (needs Daily Operational ToDos on); HR Manager / Manufacturing Manager / System
+  Manager can run it now (`pepl_people.skills.run_skill_alerts_now`).
+- Tests: test_c4_h4_skills.py (6). Check 85.
+
 ## 0.84.1 — Fix to C4-H2 tests: Earned Leave tests give the closed-month reason (CI #100)
 
 - CI #100: two Earned Leave tests (test_c4_h3_leave.py) mark attendance in September / October 2026; since 0.84.0

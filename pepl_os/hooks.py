@@ -195,6 +195,8 @@ doc_events = {
 		],
 		"before_cancel": "pepl_os.pepl_people.attendance.before_cancel_closed",
 	},
+	# C4-H4: a renewed skill closes its PPL-SKILL-EXPIRY ToDo at once
+	"PEPL Operator": {"on_update": "pepl_os.pepl_people.skills.on_operator_update"},
 	# C4-H2: submitting / cancelling in a month closed after the 7th needs a reason (PPL-MONTH-CLOSED)
 	"Attendance": {
 		"before_submit": "pepl_os.pepl_people.attendance.before_submit_closed",
@@ -379,6 +381,8 @@ scheduler_events = {
 		"pepl_os.pepl_governance.access_plan.daily_cancellation_summary",
 		# C4-H3: Earned Leave = 1 per 20 days worked, for closed months (after the 7th)
 		"pepl_os.pepl_people.leave.daily_el_accrual",
+		# C4-H4: skills expired / expiring (PPL-SKILL-EXPIRY), machine groups short of cover (PPL-SKILL-COVER)
+		"pepl_os.pepl_people.skills.daily_skill_alerts",
 	],
 	"cron": {
 		# C3a-X4: every Monday 02:30, last week's MTBF / MTTR / CPC for every machine
