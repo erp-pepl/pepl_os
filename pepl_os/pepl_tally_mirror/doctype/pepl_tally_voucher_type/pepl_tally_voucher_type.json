@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-12-12 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "type_name",
+  "parent_type",
+  "voucher_family",
+  "cb1",
+  "in_tally",
+  "tally_company",
+  "last_batch"
+ ],
+ "fields": [
+  {
+   "fieldname": "type_name",
+   "fieldtype": "Data",
+   "label": "Tally Voucher Type",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "parent_type",
+   "fieldtype": "Data",
+   "label": "Type of Voucher (Parent)",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "voucher_family",
+   "fieldtype": "Data",
+   "label": "Family",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "in_tally",
+   "fieldtype": "Check",
+   "label": "In Tally",
+   "default": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tally_company",
+   "fieldtype": "Data",
+   "label": "Tally Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_batch",
+   "fieldtype": "Link",
+   "label": "Last Seen In",
+   "options": "PEPL Tally Ingest Batch",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-12 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "PEPL Tally Mirror",
+ "name": "PEPL Tally Voucher Type",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "type_name",
+ "sort_order": "ASC",
+ "track_changes": 0,
+ "description": "A Tally voucher type and its parent, as last delivered (WP R).",
+ "in_create": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0,
+   "create": 0,
+   "write": 0,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0,
+   "create": 0,
+   "write": 0,
+   "delete": 0
+  }
+ ],
+ "naming_rule": "Random",
+ "title_field": "type_name",
+ "show_title_field_in_link": 1
+}

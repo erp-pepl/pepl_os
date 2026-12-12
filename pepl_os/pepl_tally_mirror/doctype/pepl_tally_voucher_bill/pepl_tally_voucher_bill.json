@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-12-12 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ledger_name",
+  "bill_type",
+  "bill_name",
+  "debit",
+  "credit"
+ ],
+ "fields": [
+  {
+   "fieldname": "ledger_name",
+   "fieldtype": "Data",
+   "label": "Tally Ledger",
+   "in_list_view": 1,
+   "columns": 3,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bill_type",
+   "fieldtype": "Data",
+   "label": "Bill Type",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "New Ref, Agst Ref, Advance or On Account, as in Tally.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bill_name",
+   "fieldtype": "Data",
+   "label": "Bill (Reference)",
+   "in_list_view": 1,
+   "columns": 3,
+   "read_only": 1
+  },
+  {
+   "fieldname": "debit",
+   "fieldtype": "Currency",
+   "label": "Debit",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "credit",
+   "fieldtype": "Currency",
+   "label": "Credit",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-12 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "PEPL Tally Mirror",
+ "name": "PEPL Tally Voucher Bill",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "description": "One bill reference (bill-wise allocation) of a Tally voucher.",
+ "istable": 1,
+ "editable_grid": 0,
+ "permissions": [],
+ "naming_rule": "Random"
+}

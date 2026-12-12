@@ -6,10 +6,10 @@
   content delivered twice is recorded once (status Duplicate), so the agent may safely send again after a failure.
 * A delivery for another Tally company, one that is not Tally XML, or one larger than the limit is recorded as
   Rejected. With the mirror switched off (System Parameters -> Tally Mirror) every delivery is refused.
-* R1a only receives; reading the vouchers into the mirror comes in R1b.
+* R1b: a Received batch is read into the mirror right after it is saved (mirror.py).
 
 The agent posts JSON: kind, tally_company, payload (the XML; or gzip + base64 with encoding = "gzip-base64"),
-window_from / window_to (yyyy-mm-dd), agent_version.
+window_from / window_to (yyyy-mm-dd), scope ("Full Period" or "Changes Only", vouchers only), agent_version.
 """
 
 import base64
@@ -26,6 +26,7 @@ INGEST_ROLE = "PEPL Tally Ingest"
 BATCH = "PEPL Tally Ingest Batch"
 KINDS = ("Vouchers", "Ledgers", "Voucher Types", "Open Bills", "Test")
 ENCODINGS = ("", "gzip-base64")
+SCOPES = ("", "Full Period", "Changes Only")
 
 ENABLED_FIELD = "custom_tally_mirror_enabled"
 TALLY_COMPANY_FIELD = "custom_tally_company_name"
@@ -69,6 +70,7 @@ def post_batch(
 	window_from: str | None = None,
 	window_to: str | None = None,
 	agent_version: str | None = None,
+	scope: str | None = None,
 ):
 	"""Receive one delivery from the agent. Returns {"status": Received | Duplicate | Rejected, "batch", "message"}."""
 	frappe.only_for(INGEST_ROLE)
@@ -77,11 +79,18 @@ def post_batch(
 			_("The Tally mirror is switched off (System Parameters -> Tally Mirror)."),
 			title=_("Tally Mirror"),
 		)
-	return receive(kind, tally_company, payload, encoding, window_from, window_to, agent_version)
+	return receive(kind, tally_company, payload, encoding, window_from, window_to, agent_version, scope)
 
 
 def receive(
-	kind, tally_company_name, payload, encoding=None, window_from=None, window_to=None, agent_version=None
+	kind,
+	tally_company_name,
+	payload,
+	encoding=None,
+	window_from=None,
+	window_to=None,
+	agent_version=None,
+	scope=None,
 ):
 	kind = (kind or "").strip()
 	if kind not in KINDS:
@@ -93,13 +102,28 @@ def receive(
 	if encoding not in ENCODINGS:
 		frappe.throw(_("Unknown encoding {0}.").format(encoding), title=_("Tally Mirror"))
 
+	scope = (scope or "").strip() if kind == "Vouchers" else ""
+	if scope not in SCOPES:
+		frappe.throw(
+			_("Unknown scope {0}. Allowed: Full Period, Changes Only.").format(scope), title=_("Tally Mirror")
+		)
 	header = {
 		"kind": kind,
 		"tally_company": (tally_company_name or "").strip()[:140],
 		"window_from": as_date(window_from),
 		"window_to": as_date(window_to),
+		"scope": scope,
 		"agent_version": (agent_version or "").strip()[:140],
 	}
+	if scope == "Full Period" and not (
+		header["window_from"] and header["window_to"] and header["window_from"] <= header["window_to"]
+	):
+		return record(
+			header,
+			None,
+			"Rejected",
+			_("A Full Period delivery needs Vouchers From and Vouchers To (from not after to)."),
+		)
 
 	data, problem = decode(payload or "", encoding)
 	if problem:
@@ -145,7 +169,7 @@ def receive(
 			fingerprint=fingerprint,
 			duplicate_of=earlier,
 		)
-	return record(
+	result = record(
 		header,
 		data,
 		"Received",
@@ -153,6 +177,10 @@ def receive(
 		size=len(data),
 		fingerprint=fingerprint,
 	)
+	from pepl_os.pepl_tally_mirror.mirror import queue_reading
+
+	queue_reading(result["batch"])
+	return result
 
 
 def decode(payload, encoding):

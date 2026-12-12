@@ -2,6 +2,32 @@
 
 Entries for the Master System Document. Newest first.
 
+## 0.89.0 — WP R R1b: Tally deliveries read into the mirror (WP R – R1b)
+
+- **Reader `pepl_tally_mirror/tally_xml.py`**, built and tested on the XML PEPL's lab TallyPrime 7.1 really sent
+  (8 files in `pepl_os/tests/fixtures/tally_lab`). It removes Tally's `&#4;` (a character XML forbids, which makes a
+  standard XML reader refuse the whole file), reads both the collection and the Day Book format, trims numbers, reads
+  amounts with negative = debit, and takes the party from the bill-wise ledger line (on a receipt Tally's party
+  ledger is the cash or bank ledger).
+- **PEPL Tally Voucher** (one per Tally GUID) with **Ledger Lines** and **Bill References**: type, family (from the
+  type's parent: GST Sales → Sales), number, date, party, amount, supplier reference, narration, cancelled / optional,
+  Alter ID. Higher Alter ID → replaced, status **Altered in Tally**; an older delivery read late never overwrites a
+  newer one. A **Full Period** delivery that no longer carries a voucher of its window → **Removed in Tally**.
+- **PEPL Tally Ledger**, **PEPL Tally Voucher Type**, **PEPL Tally Open Bill**: each delivery is the full list; a
+  record missing from it is marked not in Tally (open bill: **settled in Tally**). Voucher types give the mirrored
+  vouchers their family afterwards.
+- **Reading**: each Received batch is read in the background right after it arrives; a 15-minute job reads any batch
+  still waiting. The batch shows new / altered / unchanged / removed / could-not-be-read and becomes **Processed**,
+  or **Failed** with the reason and nothing applied. **Read Again** button (System Manager). A voucher without ledger
+  lines (a request that did not fetch them) is counted as could-not-be-read with the reason.
+- **Safety limit**: a delivery that would mark more than 25 % (and at least 10) of the vouchers, ledgers, voucher types
+  or open bills as gone is not applied (protects the mirror from an empty or wrong reply from Tally).
+- `post_batch` takes **scope** = Full Period (needs Vouchers From / To) or Changes Only.
+- **System Parameters → Tally Mirror → Reading Deliveries**: Information-Only Voucher Types (PEPL: GST Job Work,
+  GST Fixed Assets), Removal Safety Limit (%) 25, Removal Safety Limit (At Least) 10.
+- **Set-up** `docs/checks/setup_wp_r_r1b.py` (Commit ticked) and **Check 88** `docs/checks/check_88_wp_r_r1b_mirror.py`
+  (Commit unticked). Tests: `test_wp_r_r1b_mirror.py` (30, on the real lab files).
+
 ## 0.88.0 — WP R R1a: the ingest door for the Tally PC agent (WP R – R1a)
 
 - **Role PEPL Tally Ingest** (no Desk): the only role that may deliver Tally data. Its login holds nothing else, so it

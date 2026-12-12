@@ -1240,6 +1240,39 @@ TALLY_MIRROR_FIELDS = _chain(
 			"default": "20",
 			"description": "A delivery larger than this is rejected; the agent sends large pulls in parts.",
 		},
+		# R1b - reading the deliveries into the mirror
+		{
+			"fieldname": "custom_tally_reading_section",
+			"label": "Reading Deliveries",
+			"fieldtype": "Section Break",
+		},
+		{
+			"fieldname": "custom_tally_info_only_voucher_types",
+			"label": "Information-Only Voucher Types",
+			"fieldtype": "Small Text",
+			"default": "GST Job Work\nGST Fixed Assets",
+			"description": "One Tally voucher type per line. Mirrored and shown, never reconciled "
+			"(PEPL, 3 Dec 2026: GST Job Work, GST Fixed Assets).",
+		},
+		{
+			"fieldname": "custom_tally_reading_column",
+			"fieldtype": "Column Break",
+		},
+		{
+			"fieldname": "custom_tally_removal_limit_pct",
+			"label": "Removal Safety Limit (%)",
+			"fieldtype": "Float",
+			"default": "25",
+			"description": "A delivery that would mark more than this share of the vouchers (or ledgers, voucher types, "
+			"open bills) as gone from Tally is not applied; the batch fails with the reason.",
+		},
+		{
+			"fieldname": "custom_tally_removal_min_count",
+			"label": "Removal Safety Limit (At Least)",
+			"fieldtype": "Int",
+			"default": "10",
+			"description": "The limit above applies only when at least this many records would be marked gone.",
+		},
 	],
 	after="custom_attendo_status_codes",  # after the whole People tab
 )

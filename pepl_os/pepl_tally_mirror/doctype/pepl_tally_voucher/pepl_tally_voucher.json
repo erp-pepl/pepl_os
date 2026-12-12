@@ -1,0 +1,308 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:guid",
+ "creation": "2026-12-12 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "voucher_type",
+  "voucher_family",
+  "voucher_number",
+  "voucher_date",
+  "cb_party",
+  "party_ledger",
+  "amount",
+  "reference",
+  "reference_date",
+  "sb_status",
+  "mirror_status",
+  "info_only",
+  "is_cancelled",
+  "is_optional",
+  "is_invoice",
+  "cb_ids",
+  "guid",
+  "master_id",
+  "alter_id",
+  "times_altered",
+  "sb_lines",
+  "ledger_lines",
+  "bills",
+  "narration",
+  "sb_trace",
+  "tally_company",
+  "company",
+  "first_batch",
+  "cb_trace",
+  "last_batch",
+  "last_seen_on",
+  "removed_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "voucher_type",
+   "fieldtype": "Data",
+   "label": "Tally Voucher Type",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "voucher_family",
+   "fieldtype": "Select",
+   "label": "Family",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "options": "Sales\nPurchase\nReceipt\nPayment\nJournal\nContra\nCredit Note\nDebit Note\nOther\nUnknown",
+   "description": "From the voucher type's parent in Tally (GST Sales -> Sales). Unknown until the voucher types are delivered.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "voucher_number",
+   "fieldtype": "Data",
+   "label": "Tally Voucher No.",
+   "in_list_view": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "voucher_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_party",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "party_ledger",
+   "fieldtype": "Data",
+   "label": "Party (Tally Ledger)",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "description": "The ledger line that carries the bill references; else Tally's party ledger.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference",
+   "fieldtype": "Data",
+   "label": "Reference (Supplier Invoice No.)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_date",
+   "fieldtype": "Date",
+   "label": "Reference Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_status",
+   "fieldtype": "Section Break",
+   "label": "In Tally"
+  },
+  {
+   "fieldname": "mirror_status",
+   "fieldtype": "Select",
+   "label": "Status in Tally",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "options": "In Tally\nAltered in Tally\nRemoved in Tally",
+   "default": "In Tally",
+   "read_only": 1
+  },
+  {
+   "fieldname": "info_only",
+   "fieldtype": "Check",
+   "label": "Information Only",
+   "description": "Its voucher type is listed in System Parameters -> Tally Mirror -> Information-Only Voucher Types: shown, never reconciled.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_cancelled",
+   "fieldtype": "Check",
+   "label": "Cancelled in Tally",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_optional",
+   "fieldtype": "Check",
+   "label": "Optional in Tally",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_invoice",
+   "fieldtype": "Check",
+   "label": "Entered as Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_ids",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "guid",
+   "fieldtype": "Data",
+   "label": "Tally GUID",
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "master_id",
+   "fieldtype": "Int",
+   "label": "Tally Master ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "alter_id",
+   "fieldtype": "Int",
+   "label": "Tally Alter ID",
+   "description": "Tally raises it on every change; a higher Alter ID = the voucher was altered.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "times_altered",
+   "fieldtype": "Int",
+   "label": "Times Altered (Seen)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_lines",
+   "fieldtype": "Section Break",
+   "label": "Ledger Lines"
+  },
+  {
+   "fieldname": "ledger_lines",
+   "fieldtype": "Table",
+   "label": "Ledger Lines",
+   "options": "PEPL Tally Voucher Line",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bills",
+   "fieldtype": "Table",
+   "label": "Bill References",
+   "options": "PEPL Tally Voucher Bill",
+   "read_only": 1
+  },
+  {
+   "fieldname": "narration",
+   "fieldtype": "Small Text",
+   "label": "Narration",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_trace",
+   "fieldtype": "Section Break",
+   "label": "Deliveries",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "tally_company",
+   "fieldtype": "Data",
+   "label": "Tally Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "ERPNext Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "first_batch",
+   "fieldtype": "Link",
+   "label": "First Seen In",
+   "options": "PEPL Tally Ingest Batch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_trace",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_batch",
+   "fieldtype": "Link",
+   "label": "Last Seen In",
+   "options": "PEPL Tally Ingest Batch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_seen_on",
+   "fieldtype": "Datetime",
+   "label": "Last Seen On",
+   "description": "When the delivery that last carried this voucher was received.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "removed_on",
+   "fieldtype": "Datetime",
+   "label": "Found Removed On",
+   "read_only": 1,
+   "description": "When the Full Period delivery that no longer carried it was received."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-12 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "PEPL Tally Mirror",
+ "name": "PEPL Tally Voucher",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "voucher_date",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "description": "A read-only copy of one Tally voucher (WP R). Filled only from the Tally PC's deliveries; nothing here is ever written into Tally.",
+ "in_create": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0,
+   "create": 0,
+   "write": 0,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0,
+   "create": 0,
+   "write": 0,
+   "delete": 0
+  }
+ ],
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "voucher_number,party_ledger,voucher_type"
+}

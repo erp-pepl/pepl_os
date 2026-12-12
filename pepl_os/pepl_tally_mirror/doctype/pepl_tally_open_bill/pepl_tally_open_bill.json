@@ -1,0 +1,155 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-12-12 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "party_ledger",
+  "bill_name",
+  "bill_date",
+  "cb1",
+  "pending_amount",
+  "side",
+  "is_advance",
+  "sb2",
+  "is_open",
+  "cleared_seen_on",
+  "cb2",
+  "tally_company",
+  "last_batch"
+ ],
+ "fields": [
+  {
+   "fieldname": "party_ledger",
+   "fieldtype": "Data",
+   "label": "Party (Tally Ledger)",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bill_name",
+   "fieldtype": "Data",
+   "label": "Bill (Reference)",
+   "in_list_view": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bill_date",
+   "fieldtype": "Date",
+   "label": "Bill Date",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pending_amount",
+   "fieldtype": "Currency",
+   "label": "Pending",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "side",
+   "fieldtype": "Select",
+   "label": "Side",
+   "options": "Dr\nCr",
+   "description": "Dr = the party owes PEPL (customer bills); Cr = PEPL owes the party (supplier bills).",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_advance",
+   "fieldtype": "Check",
+   "label": "Advance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb2",
+   "fieldtype": "Section Break",
+   "label": "Open in Tally"
+  },
+  {
+   "fieldname": "is_open",
+   "fieldtype": "Check",
+   "label": "Open in Tally",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "1",
+   "description": "Unticked when the latest open-bills delivery no longer lists it: settled in Tally (receipt, payment, journal, note).",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cleared_seen_on",
+   "fieldtype": "Datetime",
+   "label": "Found Settled On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tally_company",
+   "fieldtype": "Data",
+   "label": "Tally Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_batch",
+   "fieldtype": "Link",
+   "label": "Last Seen In",
+   "options": "PEPL Tally Ingest Batch",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-12 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "PEPL Tally Mirror",
+ "name": "PEPL Tally Open Bill",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "bill_date",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "description": "A bill pending in Tally, as last delivered (WP R). Drives 'settled in Tally, not marked in ERPNext'.",
+ "in_create": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0,
+   "create": 0,
+   "write": 0,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0,
+   "create": 0,
+   "write": 0,
+   "delete": 0
+  }
+ ],
+ "naming_rule": "Random",
+ "title_field": "bill_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "party_ledger"
+}

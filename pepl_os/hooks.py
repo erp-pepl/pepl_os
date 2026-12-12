@@ -393,6 +393,8 @@ scheduler_events = {
 		"45 7 * * *": ["pepl_os.pepl_production.standup.daily_standup"],
 		# C4-H1: every minute, sessions idle past System Parameters -> People: Idle Logout (Hours) are logged out
 		"* * * * *": ["pepl_os.pepl_people.idle_logout.run_idle_logout"],
+		# WP R R1b: every 15 minutes, Tally deliveries still waiting are read into the mirror (safety net)
+		"*/15 * * * *": ["pepl_os.pepl_tally_mirror.mirror.read_waiting_batches"],
 	},
 	"monthly": [
 		# C2-19: next month's draft Reorder Review for the Stores HOD
