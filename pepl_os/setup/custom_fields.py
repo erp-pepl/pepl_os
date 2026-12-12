@@ -1191,6 +1191,59 @@ PEOPLE_FIELDS = _chain(
 	after="custom_cancellation_summary_to",  # after the whole Access tab
 )
 
+# WP R - R1a: the Tally reconciliation mirror (PEPL's answers, 3 Dec 2026). Later R deliverables add their rules here.
+TALLY_MIRROR_FIELDS = _chain(
+	[
+		{"fieldname": "custom_tally_mirror_tab", "label": "Tally Mirror", "fieldtype": "Tab Break"},
+		{
+			"fieldname": "custom_tally_mirror_section",
+			"label": "Tally Mirror",
+			"fieldtype": "Section Break",
+			"description": "A read-only copy of PEPL's Tally vouchers, sent each day by the agent on the Tally PC, to "
+			"reconcile Tally with ERPNext. Nothing is ever written into Tally.",
+		},
+		{
+			"fieldname": "custom_tally_mirror_enabled",
+			"label": "Tally Mirror On",
+			"fieldtype": "Check",
+			"default": "0",
+			"description": "Off: every delivery from the Tally PC is refused.",
+		},
+		{
+			"fieldname": "custom_tally_company_name",
+			"label": "Tally Company",
+			"fieldtype": "Data",
+			"description": "The company's name exactly as in Tally (PEPL: PARASRAMKA ENGINEERING PRIVATE LIMITED). A "
+			"delivery for any other Tally company is rejected.",
+		},
+		{
+			"fieldname": "custom_tally_erpnext_company",
+			"label": "ERPNext Company",
+			"fieldtype": "Link",
+			"options": "Company",
+			"description": "The ERPNext company the Tally company is reconciled with. Empty = the default company.",
+		},
+		{
+			"fieldname": "custom_tally_mirror_column",
+			"fieldtype": "Column Break",
+		},
+		{
+			"fieldname": "custom_tally_mirror_start_date",
+			"label": "Reconcile From",
+			"fieldtype": "Date",
+			"description": "Vouchers and documents dated before this day are not reconciled (PEPL: 01-04-2026).",
+		},
+		{
+			"fieldname": "custom_tally_max_delivery_mb",
+			"label": "Largest Delivery (MB)",
+			"fieldtype": "Float",
+			"default": "20",
+			"description": "A delivery larger than this is rejected; the agent sends large pulls in parts.",
+		},
+	],
+	after="custom_attendo_status_codes",  # after the whole People tab
+)
+
 # C4-H1 - Person Type on the Employee (actor / subject)
 CUSTOM_FIELDS["Employee"] = [
 	*CUSTOM_FIELDS.get("Employee", []),
@@ -1304,6 +1357,7 @@ CUSTOM_FIELDS["Employee"] += _chain(
 )
 
 CUSTOM_FIELDS[SYSTEM_PARAMETERS] += PEOPLE_FIELDS
+CUSTOM_FIELDS[SYSTEM_PARAMETERS] += TALLY_MIRROR_FIELDS  # WP R - after People
 
 # C3b-Q1 - QC Inspection (ERPNext Quality Inspection): made with the receipt; its supplier.
 CUSTOM_FIELDS["Quality Inspection"] = [

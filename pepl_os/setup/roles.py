@@ -21,8 +21,10 @@ PEPL_ROLES = (
 	"PEPL Quality Executive",  # inspects and raises NCRs; never signs off, closes or cancels
 	"PEPL Production Quality Viewer",  # production and quality records: view only
 	"PEPL Sales Invoicing",  # raises Sales Invoices without the rest of Accounts (Decision 11)
+	# WP R - R1a: the agent on the Tally PC; it may only deliver Tally data (pepl_tally_mirror.ingest), no Desk
+	"PEPL Tally Ingest",
 )
-NO_DESK_ROLES = ("PEPL Kiosk",)
+NO_DESK_ROLES = ("PEPL Kiosk", "PEPL Tally Ingest")
 ROLE_HOME_PAGES = {"PEPL Kiosk": "kiosk"}  # C3a-B1: the page a kiosk login opens
 
 # Role Profile -> roles. One profile = one job at PEPL. Names are in PEPL's

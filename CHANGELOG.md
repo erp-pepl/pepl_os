@@ -2,6 +2,24 @@
 
 Entries for the Master System Document. Newest first.
 
+## 0.88.0 — WP R R1a: the ingest door for the Tally PC agent (WP R – R1a)
+
+- **Role PEPL Tally Ingest** (no Desk): the only role that may deliver Tally data. Its login holds nothing else, so it
+  can deliver data and do nothing else; a System Manager without the role is refused.
+- **`pepl_tally_mirror.ingest.post_batch`** (POST, API key of that login): kind (Vouchers / Ledgers / Voucher Types /
+  Open Bills / Test), Tally company, the Tally XML (as text or gzip + base64), voucher window, agent version.
+  `hello` = the agent's connection test; `ingest_status` = who may deliver and the last deliveries (System Manager).
+- **DocType PEPL Tally Ingest Batch**: one record per delivery, the raw XML attached as a private file. The same
+  content again → **Duplicate** (recorded once, so the agent may resend safely); another Tally company, content that
+  is not Tally XML, or a delivery above the size limit → **Rejected**; mirror switched off → refused. Read by System
+  Manager and Accounts Manager; nobody creates or edits one by hand. Reading the vouchers into the mirror comes in R1b.
+- **System Parameters → Tally Mirror** (new tab): Tally Mirror On, Tally Company, ERPNext Company, Reconcile From,
+  Largest Delivery (MB, 20).
+- **Set-up** `docs/checks/setup_wp_r_r1a.py` (Commit ticked): the agent's login `tally.agent@parasramkagroup.com` with
+  only PEPL Tally Ingest, its API key (printed once), the Tally Mirror settings (PEPL: PARASRAMKA ENGINEERING PRIVATE
+  LIMITED, from 01-04-2026) and the role in Idle Logout: Exempt Roles and Device Login Roles.
+- Tests: test_wp_r_r1a_ingest.py (14). Check 87.
+
 ## 0.87.0 — Cycle 4 H6 part 2: Check ALL 4, UAT set-up and guide, handover, manuals annex (C4-H6)
 
 - **Check ALL 4** (`docs/checks/check_all_c4.py`, built by `build_check_all.py ... c4`): Checks 80 – 86 in the

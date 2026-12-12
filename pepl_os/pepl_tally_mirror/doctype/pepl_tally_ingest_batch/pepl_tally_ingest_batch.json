@@ -1,0 +1,228 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "TLY-BATCH-.YYYY.-.######",
+ "creation": "2026-12-03 16:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "kind",
+  "status",
+  "company",
+  "tally_company",
+  "column_break_when",
+  "received_on",
+  "received_by",
+  "agent_version",
+  "section_window",
+  "window_from",
+  "window_to",
+  "column_break_payload",
+  "payload_size_kb",
+  "payload_hash",
+  "duplicate_of",
+  "section_counts",
+  "vouchers_new",
+  "vouchers_altered",
+  "vouchers_unchanged",
+  "column_break_counts",
+  "vouchers_removed",
+  "vouchers_failed",
+  "section_message",
+  "message"
+ ],
+ "fields": [
+  {
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "read_only": 1,
+   "options": "Vouchers\nLedgers\nVoucher Types\nOpen Bills\nTest",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "options": "Received\nDuplicate\nRejected\nProcessed\nFailed",
+   "default": "Received",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "ERPNext Company",
+   "read_only": 1,
+   "options": "Company",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "tally_company",
+   "fieldtype": "Data",
+   "label": "Tally Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_when",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_on",
+   "fieldtype": "Datetime",
+   "label": "Received On",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "received_by",
+   "fieldtype": "Link",
+   "label": "Received From (Login)",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "agent_version",
+   "fieldtype": "Data",
+   "label": "Agent Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_window",
+   "fieldtype": "Section Break",
+   "label": "What Was Sent"
+  },
+  {
+   "fieldname": "window_from",
+   "fieldtype": "Date",
+   "label": "Vouchers From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "window_to",
+   "fieldtype": "Date",
+   "label": "Vouchers To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_payload",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "payload_size_kb",
+   "fieldtype": "Float",
+   "label": "Size (KB)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "payload_hash",
+   "fieldtype": "Data",
+   "label": "Content Fingerprint (SHA-256)",
+   "read_only": 1,
+   "search_index": 1,
+   "description": "The same content sent twice is recorded once (Duplicate)."
+  },
+  {
+   "fieldname": "duplicate_of",
+   "fieldtype": "Link",
+   "label": "Duplicate Of",
+   "read_only": 1,
+   "options": "PEPL Tally Ingest Batch",
+   "depends_on": "eval:doc.status=='Duplicate'"
+  },
+  {
+   "fieldname": "section_counts",
+   "fieldtype": "Section Break",
+   "label": "Result",
+   "description": "Filled when the vouchers are read into the mirror (from R1b)."
+  },
+  {
+   "fieldname": "vouchers_new",
+   "fieldtype": "Int",
+   "label": "New",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vouchers_altered",
+   "fieldtype": "Int",
+   "label": "Altered in Tally",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vouchers_unchanged",
+   "fieldtype": "Int",
+   "label": "Unchanged",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_counts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vouchers_removed",
+   "fieldtype": "Int",
+   "label": "Removed in Tally",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vouchers_failed",
+   "fieldtype": "Int",
+   "label": "Could Not Be Read",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_message",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Message",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-03 16:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "PEPL Tally Mirror",
+ "name": "PEPL Tally Ingest Batch",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 0,
+   "print": 0,
+   "email": 0,
+   "share": 0,
+   "create": 0,
+   "write": 0,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 0,
+   "print": 0,
+   "email": 0,
+   "share": 0,
+   "create": 0,
+   "write": 0,
+   "delete": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "title_field": "kind",
+ "description": "One delivery from the agent on PEPL's Tally PC (WP R). The raw Tally XML is attached as a private file. Nobody creates or edits these by hand."
+}
