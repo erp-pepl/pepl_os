@@ -1,4 +1,6 @@
-# PEPL OS v0.89.1 - System Parameters reset by a migrate: find (and, if asked, restore) them.
+# PEPL OS v0.89.1 - System Parameters reset by a migrate: find (and, if asked, restore) them. (rev 2)
+# rev 2 (13 Dec 2026): the history keeps line breaks of text settings as <br>; they are put back as real line breaks
+# (rev 1 would have restored "PEPL Kiosk<br>PEPL Tally Ingest" as one unreadable line).
 # System Console, Type = Python, as Administrator. Run on every site (bench, demo, live) AFTER 0.89.1 is migrated.
 #   RESTORE = 0 -> only lists (Commit UNTICKED).   RESTORE = 1 -> also puts the listed values back (Commit TICKED).
 #
@@ -16,6 +18,16 @@ def same(fieldtype, a, b):
     if fieldtype in NUMERIC:
         return abs(frappe.utils.flt(a) - frappe.utils.flt(b)) < 0.0001
     return str(a if a is not None else "").strip() == str(b if b is not None else "").strip()
+
+
+def from_history(fieldtype, value):
+    # the parameters' history writes the line breaks of text settings as <br>
+    if fieldtype in NUMERIC or value is None:
+        return value
+    text = str(value)
+    for tag in ["<br />", "<br/>", "<BR>", "<br>"]:
+        text = text.replace(tag, "\n")
+    return text
 
 
 def shown(value):
@@ -43,7 +55,7 @@ else:
             continue
         for row in data.get("changed") or []:
             if len(row) >= 3 and row[0] in defaults and row[0] not in last_saved:
-                last_saved[row[0]] = [row[2], str(v.creation)[:19], v.owner]
+                last_saved[row[0]] = [from_history(defaults[row[0]].fieldtype, row[2]), str(v.creation)[:19], v.owner]
 
     reset = []
     for fieldname in sorted(defaults):
