@@ -2,6 +2,20 @@
 
 Entries for the Master System Document. Newest first.
 
+## 0.89.1 — Fix: a migrate no longer resets System Parameters to their defaults
+
+- **Defect (since Work Package A, 28 Sep 2026):** `seed_single_defaults()` (run by every migrate / deploy) checked for
+  an existing value with `frappe.db.exists("Singles", …)`. In Frappe v16 that query asks tabSingles for a `name` column
+  it does not have; the error is swallowed and the answer is always "no", so **every migrate wrote the default of each
+  pepl_os System Parameter over the value set on the site**, leaving no trace in the parameters' history. Found on the
+  bench on 12 Dec 2026: Tally Mirror On was 0 again after migrating to 0.89.0.
+- **Fix:** tabSingles is read directly; a default is written only for a parameter that has never been stored.
+- **Regression test** `test_fix_0_89_1_parameter_defaults.py` (a set value survives `seed_single_defaults()`; a missing
+  one still gets its default).
+- **Repair script** `docs/checks/audit_parameter_resets_0_89_1.py`: compares each parameter with its last saved value in
+  the history and lists those reset by a past migrate; with RESTORE = 1 (Commit ticked) puts them back. Run once on
+  bench, demo and live after 0.89.1.
+
 ## 0.89.0 — WP R R1b: Tally deliveries read into the mirror (WP R – R1b)
 
 - **Reader `pepl_tally_mirror/tally_xml.py`**, built and tested on the XML PEPL's lab TallyPrime 7.1 really sent

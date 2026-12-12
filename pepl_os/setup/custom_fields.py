@@ -2100,10 +2100,14 @@ def seed_single_defaults():
 
 	A Single stores nothing until it is first saved, and an unsaved Check
 	reads as 0, so defaults are written explicitly - only when no value exists.
+
+	Fix 0.89.1 (12 Dec 2026): this used frappe.db.exists("Singles", {...}). In Frappe v16 that asks tabSingles for a
+	`name` column it does not have; the error is swallowed and exists() always answered "no", so EVERY migrate wrote
+	the defaults over the values set on the site (found when Tally Mirror On went back to 0 after migrating to 0.89.0).
+	tabSingles is now read directly.
 	"""
+	stored = set(frappe.db.sql_list("select field from `tabSingles` where doctype = %s", SYSTEM_PARAMETERS))
 	for field in CUSTOM_FIELDS[SYSTEM_PARAMETERS]:
-		if "default" not in field:
-			continue
-		if frappe.db.exists("Singles", {"doctype": SYSTEM_PARAMETERS, "field": field["fieldname"]}):
+		if "default" not in field or field["fieldname"] in stored:
 			continue
 		frappe.db.set_single_value(SYSTEM_PARAMETERS, field["fieldname"], field["default"])
