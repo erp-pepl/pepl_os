@@ -1,4 +1,5 @@
-# PEPL OS v0.89.0 - Check 88: WP R R1b - Tally deliveries read into the mirror (runs on 0.89.0 or later).
+# PEPL OS v0.89.0 - Check 88 rev 2: WP R R1b - Tally deliveries read into the mirror (runs on 0.89.0 or later).
+# rev 2 (12 Dec 2026): rev 1 stopped with NameError '_apply_' - the console allows neither **kwargs nor str.format.
 # System Console, Type = Python, as Administrator. Leave "Commit" UNTICKED: the Check sends test deliveries dated
 # 2030 and everything it records or changes is rolled back at the end. Run after setup_wp_r_r1b.py (Commit ticked).
 VERSION = "0.89.0"
@@ -57,16 +58,22 @@ def voucher_xml(guid, vtype, number, alter_id, narration, amount, bill):
 
 
 def send(kind, payload, scope=None, window=False):
-    args = {"kind": kind, "tally_company": tally, "payload": payload, "agent_version": "check88"}
-    if scope:
-        args["scope"] = scope
+    # the System Console allows no **kwargs: every argument is written out (rev 2, 12 Dec 2026)
     if window:
-        args["window_from"] = "2030-01-01"
-        args["window_to"] = "2030-01-02"
-    sent = frappe.call(ING + ".post_batch", **args)
+        sent = frappe.call(ING + ".post_batch", kind=kind, tally_company=tally, payload=payload,
+                           agent_version="check88", scope=scope, window_from="2030-01-01", window_to="2030-01-02")
+    else:
+        sent = frappe.call(ING + ".post_batch", kind=kind, tally_company=tally, payload=payload,
+                           agent_version="check88", scope=scope)
     if sent.get("status") != "Received":
         return {"status": "not received: " + str(sent.get("status")) + " " + str(sent.get("message")), "batch": sent.get("batch")}
     return frappe.call(MIR + ".read_again", batch=sent.get("batch"))
+
+
+def bill_xml(name, amount):
+    # the System Console allows no str.format: plain joining
+    return ('<BILL NAME="' + name + '"><BILLDATE TYPE="Date">20300101</BILLDATE><PARENT TYPE="String">' + PARTY
+            + '</PARENT><CLOSINGBALANCE TYPE="Amount">-' + amount + "</CLOSINGBALANCE></BILL>")
 
 
 def set_param(field, value):
@@ -161,10 +168,9 @@ again = frappe.call(MIR + ".read_again", batch=r.get("batch"))
 check(again.get("status") == "Processed" and again.get("removed") == 1, "3e. Read Again after raising the limit applies it")
 
 set_param("custom_tally_removal_min_count", 10)
-bill = '<BILL NAME="{0}"><BILLDATE TYPE="Date">20300101</BILLDATE><PARENT TYPE="String">' + PARTY + '</PARENT><CLOSINGBALANCE TYPE="Amount">-{1}</CLOSINGBALANCE></BILL>'
-r = send("Open Bills", envelope(bill.format("C88-" + RUN, "1180.00") + bill.format("C88B-" + RUN, "10.00")))
+r = send("Open Bills", envelope(bill_xml("C88-" + RUN, "1180.00") + bill_xml("C88B-" + RUN, "10.00")))
 check(r.get("status") == "Processed" and r.get("new") == 2, "3f. open bills kept (" + counts(r) + ")")
-r = send("Open Bills", envelope(bill.format("C88-" + RUN, "1180.00")))
+r = send("Open Bills", envelope(bill_xml("C88-" + RUN, "1180.00")))
 settled = frappe.db.get_value("PEPL Tally Open Bill", {"bill_name": "C88B-" + RUN}, "is_open")
 check(settled == 0, "3f. a bill missing from the next open-bills delivery -> settled in Tally")
 
