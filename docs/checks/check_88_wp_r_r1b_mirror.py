@@ -1,5 +1,7 @@
-# PEPL OS v0.89.0 - Check 88 rev 2: WP R R1b - Tally deliveries read into the mirror (runs on 0.89.0 or later).
+# PEPL OS v0.89.0 - Check 88 rev 3: WP R R1b - Tally deliveries read into the mirror (runs on 0.89.0 or later).
 # rev 2 (12 Dec 2026): rev 1 stopped with NameError '_apply_' - the console allows neither **kwargs nor str.format.
+# rev 3 (12 Dec 2026): rev 2 stopped when Tally Mirror On was unticked; now that is reported (with who changed it, from
+# the parameters' history) and section 3 is skipped instead of the Check crashing.
 # System Console, Type = Python, as Administrator. Leave "Commit" UNTICKED: the Check sends test deliveries dated
 # 2030 and everything it records or changes is rolled back at the end. Run after setup_wp_r_r1b.py (Commit ticked).
 VERSION = "0.89.0"
@@ -58,16 +60,20 @@ def voucher_xml(guid, vtype, number, alter_id, narration, amount, bill):
 
 
 def send(kind, payload, scope=None, window=False):
-    # the System Console allows no **kwargs: every argument is written out (rev 2, 12 Dec 2026)
-    if window:
-        sent = frappe.call(ING + ".post_batch", kind=kind, tally_company=tally, payload=payload,
-                           agent_version="check88", scope=scope, window_from="2030-01-01", window_to="2030-01-02")
-    else:
-        sent = frappe.call(ING + ".post_batch", kind=kind, tally_company=tally, payload=payload,
-                           agent_version="check88", scope=scope)
-    if sent.get("status") != "Received":
-        return {"status": "not received: " + str(sent.get("status")) + " " + str(sent.get("message")), "batch": sent.get("batch")}
-    return frappe.call(MIR + ".read_again", batch=sent.get("batch"))
+    # the System Console allows no **kwargs: every argument is written out (rev 2); an error is reported, not raised (rev 3)
+    try:
+        if window:
+            sent = frappe.call(ING + ".post_batch", kind=kind, tally_company=tally, payload=payload,
+                               agent_version="check88", scope=scope, window_from="2030-01-01", window_to="2030-01-02")
+        else:
+            sent = frappe.call(ING + ".post_batch", kind=kind, tally_company=tally, payload=payload,
+                               agent_version="check88", scope=scope)
+        if sent.get("status") != "Received":
+            return {"status": "not received: " + str(sent.get("status")) + " " + str(sent.get("message")), "batch": sent.get("batch")}
+        return frappe.call(MIR + ".read_again", batch=sent.get("batch"))
+    except Exception as e:
+        print("ERROR " + kind + ": " + str(e))
+        return {"status": "error: " + str(e)}
 
 
 def bill_xml(name, amount):
@@ -118,7 +124,15 @@ check(frappe.utils.flt(p.get("custom_tally_removal_limit_pct")) > 0 and frappe.u
       "2. Removal Safety Limit: " + str(p.get("custom_tally_removal_limit_pct")) + " % and at least "
       + str(p.get("custom_tally_removal_min_count")))
 tally = p.get("custom_tally_company_name")
-check(bool(tally) and p.get("custom_tally_mirror_enabled") == 1, "2. Tally Mirror On for '" + str(tally) + "'")
+switch_on = frappe.utils.cint(frappe.db.get_single_value(PARAMS, "custom_tally_mirror_enabled")) == 1
+check(bool(tally) and switch_on, "2. Tally Mirror On for '" + str(tally) + "'" + ("" if switch_on else " - it is OFF"))
+if not switch_on:
+    print("INFO  last changes of the switch (System Parameters history):")
+    for v in frappe.get_all("Version", filters={"ref_doctype": PARAMS, "data": ["like", "%custom_tally_mirror_enabled%"]},
+                            fields=["owner", "creation", "data"], order_by="creation desc", limit=5):
+        data = str(v.data)
+        start = data.find("custom_tally_mirror_enabled")
+        print("INFO    " + str(v.creation)[:19] + " by " + str(v.owner) + ": " + data[start:start + 45].replace("\n", " "))
 print("INFO  scheduler " + ("enabled" if frappe.utils.cint(frappe.db.get_single_value("System Settings", "enable_scheduler")) else "DISABLED (deliveries are then read only by the background job started on arrival)"))
 stuck = frappe.get_all(BATCH, filters={"status": "Received", "received_on": ["<", frappe.utils.add_to_date(frappe.utils.now_datetime(), minutes=-30)]}, pluck="name")
 check(not stuck, "2. no delivery waiting more than 30 minutes" + ((": " + ", ".join(stuck)) if stuck else ""))
@@ -127,61 +141,70 @@ for b in frappe.get_all(BATCH, fields=["name", "kind", "status", "vouchers_new",
           + str(b.vouchers_altered) + ", removed " + str(b.vouchers_removed) + ", failed " + str(b.vouchers_failed))
 
 # ---------------- 3. deliveries read into the mirror (2030, rolled back) ----------------
-# the Check's own lists are short, so the safety limit is opened for it (rolled back); section 3f tests the limit
-set_param("custom_tally_removal_limit_pct", 100)
-set_param("custom_tally_removal_min_count", 10)
+def section_3():
+    # the Check's own lists are short, so the safety limit is opened for it (rolled back); section 3f tests the limit
+    set_param("custom_tally_removal_limit_pct", 100)
+    set_param("custom_tally_removal_min_count", 10)
 
-types = envelope('<VOUCHERTYPE NAME="GST Sales"><PARENT TYPE="String">Sales</PARENT></VOUCHERTYPE>'
-                 '<VOUCHERTYPE NAME="GST Job Work"><PARENT TYPE="String">Stock Journal</PARENT></VOUCHERTYPE>'
-                 '<VOUCHERTYPE NAME="Check88 ' + RUN + '"><PARENT TYPE="String">Journal</PARENT></VOUCHERTYPE>')
-r = send("Voucher Types", types)
-check(r.get("status") == "Processed", "3a. voucher types delivery Processed (" + counts(r) + ")")
+    types = envelope('<VOUCHERTYPE NAME="GST Sales"><PARENT TYPE="String">Sales</PARENT></VOUCHERTYPE>'
+                     '<VOUCHERTYPE NAME="GST Job Work"><PARENT TYPE="String">Stock Journal</PARENT></VOUCHERTYPE>'
+                     '<VOUCHERTYPE NAME="Check88 ' + RUN + '"><PARENT TYPE="String">Journal</PARENT></VOUCHERTYPE>')
+    r = send("Voucher Types", types)
+    check(r.get("status") == "Processed", "3a. voucher types delivery Processed (" + counts(r) + ")")
 
-v1 = voucher_xml(G1, "GST Sales", "PEPL/C88/2030", 5, "", "1180.00", "C88-" + RUN)
-v2 = voucher_xml(G2, "GST Job Work", "JW/C88/2030", 6, "job work", "500.00", "C88JW-" + RUN)
-r = send("Vouchers", envelope(v1 + v2), scope="Full Period", window=True)
-check(r.get("status") == "Processed" and r.get("new") == 2 and r.get("failed") == 0,
-      "3b. two vouchers mirrored (" + counts(r) + ")")
-d1 = frappe.get_doc(VOUCHER, G1) if frappe.db.exists(VOUCHER, G1) else None
-check(bool(d1) and d1.voucher_family == "Sales" and d1.party_ledger == PARTY and frappe.utils.flt(d1.amount) == 1180,
-      "3b. GST Sales -> family Sales, party from the bill-wise line, amount 1180")
-check(bool(d1) and len(d1.ledger_lines) == 2 and len(d1.bills) == 1 and d1.bills[0].bill_type == "New Ref",
-      "3b. ledger lines and bill reference kept (&#4; in the XML did not stop the reading)")
-check(frappe.db.get_value(VOUCHER, G2, "info_only") == 1, "3b. GST Job Work marked Information Only")
+    v1 = voucher_xml(G1, "GST Sales", "PEPL/C88/2030", 5, "", "1180.00", "C88-" + RUN)
+    v2 = voucher_xml(G2, "GST Job Work", "JW/C88/2030", 6, "job work", "500.00", "C88JW-" + RUN)
+    r = send("Vouchers", envelope(v1 + v2), scope="Full Period", window=True)
+    check(r.get("status") == "Processed" and r.get("new") == 2 and r.get("failed") == 0,
+          "3b. two vouchers mirrored (" + counts(r) + ")")
+    d1 = frappe.get_doc(VOUCHER, G1) if frappe.db.exists(VOUCHER, G1) else None
+    check(bool(d1) and d1.voucher_family == "Sales" and d1.party_ledger == PARTY and frappe.utils.flt(d1.amount) == 1180,
+          "3b. GST Sales -> family Sales, party from the bill-wise line, amount 1180")
+    check(bool(d1) and len(d1.ledger_lines) == 2 and len(d1.bills) == 1 and d1.bills[0].bill_type == "New Ref",
+          "3b. ledger lines and bill reference kept (&#4; in the XML did not stop the reading)")
+    check(frappe.db.get_value(VOUCHER, G2, "info_only") == 1, "3b. GST Job Work marked Information Only")
 
-v1b = voucher_xml(G1, "GST Sales", "PEPL/C88/2030", 9, "altered " + RUN, "1180.00", "C88-" + RUN)
-r = send("Vouchers", envelope(v1b + v2), scope="Changes Only")
-check(r.get("altered") == 1 and r.get("unchanged") == 1, "3c. Alter ID 5 -> 9 recorded as altered (" + counts(r) + ")")
-check(frappe.db.get_value(VOUCHER, G1, "mirror_status") == "Altered in Tally", "3c. status Altered in Tally")
+    v1b = voucher_xml(G1, "GST Sales", "PEPL/C88/2030", 9, "altered " + RUN, "1180.00", "C88-" + RUN)
+    r = send("Vouchers", envelope(v1b + v2), scope="Changes Only")
+    check(r.get("altered") == 1 and r.get("unchanged") == 1, "3c. Alter ID 5 -> 9 recorded as altered (" + counts(r) + ")")
+    check(frappe.db.get_value(VOUCHER, G1, "mirror_status") == "Altered in Tally", "3c. status Altered in Tally")
 
-r = send("Vouchers", envelope(v1b), scope="Full Period", window=True)
-check(r.get("removed") == 1 and frappe.db.get_value(VOUCHER, G2, "mirror_status") == "Removed in Tally",
-      "3d. voucher missing from a Full Period delivery -> Removed in Tally (" + counts(r) + ")")
+    r = send("Vouchers", envelope(v1b), scope="Full Period", window=True)
+    check(r.get("removed") == 1 and frappe.db.get_value(VOUCHER, G2, "mirror_status") == "Removed in Tally",
+          "3d. voucher missing from a Full Period delivery -> Removed in Tally (" + counts(r) + ")")
 
-set_param("custom_tally_removal_limit_pct", 25)
-set_param("custom_tally_removal_min_count", 1)
-r = send("Vouchers", envelope("<!-- " + RUN + " -->"), scope="Full Period", window=True)
-check(r.get("status") == "Failed" and "safety limit" in str(r.get("message")) and frappe.db.get_value(VOUCHER, G1, "mirror_status") != "Removed in Tally",
-      "3e. an empty Full Period reply is held by the safety limit; nothing applied")
-set_param("custom_tally_removal_limit_pct", 100)
-again = frappe.call(MIR + ".read_again", batch=r.get("batch"))
-check(again.get("status") == "Processed" and again.get("removed") == 1, "3e. Read Again after raising the limit applies it")
+    set_param("custom_tally_removal_limit_pct", 25)
+    set_param("custom_tally_removal_min_count", 1)
+    r = send("Vouchers", envelope("<!-- " + RUN + " -->"), scope="Full Period", window=True)
+    check(r.get("status") == "Failed" and "safety limit" in str(r.get("message")) and frappe.db.get_value(VOUCHER, G1, "mirror_status") != "Removed in Tally",
+          "3e. an empty Full Period reply is held by the safety limit; nothing applied")
+    set_param("custom_tally_removal_limit_pct", 100)
+    again = frappe.call(MIR + ".read_again", batch=r.get("batch"))
+    check(again.get("status") == "Processed" and again.get("removed") == 1, "3e. Read Again after raising the limit applies it")
 
-set_param("custom_tally_removal_min_count", 10)
-r = send("Open Bills", envelope(bill_xml("C88-" + RUN, "1180.00") + bill_xml("C88B-" + RUN, "10.00")))
-check(r.get("status") == "Processed" and r.get("new") == 2, "3f. open bills kept (" + counts(r) + ")")
-r = send("Open Bills", envelope(bill_xml("C88-" + RUN, "1180.00")))
-settled = frappe.db.get_value("PEPL Tally Open Bill", {"bill_name": "C88B-" + RUN}, "is_open")
-check(settled == 0, "3f. a bill missing from the next open-bills delivery -> settled in Tally")
+    set_param("custom_tally_removal_min_count", 10)
+    r = send("Open Bills", envelope(bill_xml("C88-" + RUN, "1180.00") + bill_xml("C88B-" + RUN, "10.00")))
+    check(r.get("status") == "Processed" and r.get("new") == 2, "3f. open bills kept (" + counts(r) + ")")
+    r = send("Open Bills", envelope(bill_xml("C88-" + RUN, "1180.00")))
+    settled = frappe.db.get_value("PEPL Tally Open Bill", {"bill_name": "C88B-" + RUN}, "is_open")
+    check(settled == 0, "3f. a bill missing from the next open-bills delivery -> settled in Tally")
 
-r = send("Ledgers", envelope('<LEDGER NAME="' + PARTY + '"><PARENT TYPE="String">Sundry Debtors</PARENT><ISBILLWISEON TYPE="Logical">Yes</ISBILLWISEON>'
-                             '<CLOSINGBALANCE TYPE="Amount">-1180.00</CLOSINGBALANCE></LEDGER><LEDGER NAME="Check88 P&amp;L ' + RUN + '">'
-                             '<PARENT TYPE="String">&#4; Primary</PARENT></LEDGER>'))
-pl_parent = frappe.db.get_value("PEPL Tally Ledger", {"ledger_name": "Check88 P&L " + RUN}, "parent_group")
-check(r.get("status") == "Processed" and pl_parent == "Primary", "3g. ledgers kept; Tally's '&#4; Primary' read as 'Primary'")
+    r = send("Ledgers", envelope('<LEDGER NAME="' + PARTY + '"><PARENT TYPE="String">Sundry Debtors</PARENT><ISBILLWISEON TYPE="Logical">Yes</ISBILLWISEON>'
+                                 '<CLOSINGBALANCE TYPE="Amount">-1180.00</CLOSINGBALANCE></LEDGER><LEDGER NAME="Check88 P&amp;L ' + RUN + '">'
+                                 '<PARENT TYPE="String">&#4; Primary</PARENT></LEDGER>'))
+    pl_parent = frappe.db.get_value("PEPL Tally Ledger", {"ledger_name": "Check88 P&L " + RUN}, "parent_group")
+    check(r.get("status") == "Processed" and pl_parent == "Primary", "3g. ledgers kept; Tally's '&#4; Primary' read as 'Primary'")
 
-r = send("Vouchers", "<ENVELOPE><BODY><DATA>" + RUN)
-check(r.get("status") == "Failed" and "could not be read" in str(r.get("message")), "3h. an unreadable delivery fails cleanly")
+    r = send("Vouchers", "<ENVELOPE><BODY><DATA>" + RUN)
+    check(r.get("status") == "Failed" and "could not be read" in str(r.get("message")), "3h. an unreadable delivery fails cleanly")
+    check(frappe.utils.cint(frappe.db.get_single_value(PARAMS, "custom_tally_mirror_enabled")) == 1,
+          "3. Tally Mirror still On after the Check's own parameter changes")
+
+
+if switch_on:
+    section_3()
+else:
+    print("STOP  section 3 skipped: tick System Parameters -> Tally Mirror -> Tally Mirror On, save, run this Check again")
 
 print("")
 print("Check 88: " + str(len(passed)) + " passed, " + str(len(failed)) + " failed")
